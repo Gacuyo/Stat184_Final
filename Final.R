@@ -21,3 +21,18 @@ matches <- matches %>%
 head(matches)
 summary(matches)
 
+descriptive_stats <- matches %>%
+  summarise(
+    total_matches = n(),
+    total_home_goals = sum(home_goals),
+    total_away_goals = sum(away_goals),
+    mean_home_goals = mean(home_goals),
+    mean_away_goals = mean(away_goals),
+    median_home_goals = median(home_goals),
+    median_away_goals = median(away_goals),
+    sd_home_goals = sd(home_goals),
+    sd_away_goals = sd(away_goals),
+    mean_goal_difference = mean(goal_difference)
+  )
+
+print(descriptive_stats, width = Inf)
