@@ -35,4 +35,18 @@ descriptive_stats <- matches %>%
     mean_goal_difference = mean(goal_difference)
   )
 
+matches <- matches %>%
+  mutate(outcome = case_when(
+    goal_difference > 0 ~ "Home Win",
+    goal_difference < 0 ~ "Away Win",
+    goal_difference == 0 ~ "Draw"
+  ))
+
+# Calculate outcome frequencies and percentages
+outcome_stats <- matches %>%
+  group_by(outcome) %>%
+  summarise(count = n()) %>%
+  mutate(percentage = round(count / sum(count) * 100, 2))
+
+print(outcome_stats)
 print(descriptive_stats, width = Inf)
