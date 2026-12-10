@@ -49,4 +49,20 @@ outcome_stats <- matches %>%
   mutate(percentage = round(count / sum(count) * 100, 2))
 
 print(outcome_stats)
+
+ggplot(outcome_stats, aes(x = outcome, y = percentage,
+                         fill = outcome)) +
+  geom_col() +
+  geom_text(aes(label = paste0(percentage, "%")),
+            vjust = -0.5) +
+  labs(
+    title = "Match Outcomes in the 2024 Brasileirao",
+    x = "Match Outcome",
+    y = "Percentage of Matches"
+  ) +
+  ylim(0, 100) +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+
 print(descriptive_stats, width = Inf)
