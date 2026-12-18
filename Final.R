@@ -150,3 +150,45 @@ ggplot(matches, aes(x = goal_difference)) +
     y = "Number of Matches"
   ) +
   theme_minimal()
+
+  cat("\nBrasileirao 2024 - Home Field Advantage\n")
+cat("--------------------------------------\n")
+
+cat("Total matches:", nrow(matches), "\n")
+
+cat("Average home goals:",
+    round(mean(matches$home_goals), 3), "\n")
+
+cat("Average away goals:",
+    round(mean(matches$away_goals), 3), "\n")
+
+cat("Average goal difference:",
+    round(mean(matches$goal_difference), 3), "\n")
+
+# Match outcome summary
+print(outcome_stats)
+
+# Hypothesis test results
+cat("T-statistic:", round(paired_test$statistic, 4), "\n")
+cat("Degrees of freedom:", paired_test$parameter, "\n")
+cat("P-value:", format.pval(paired_test$p.value), "\n")
+
+cat("95% confidence interval:",
+    round(confidence_interval$conf.int, 4), "\n")
+
+# Final conclusion
+if (paired_test$p.value < 0.05) {
+  cat("Conclusion: There is statistically significant",
+      "evidence that home teams score more goals",
+      "than away teams.\n")
+} else {
+  cat("Conclusion: There is insufficient evidence",
+      "that home teams score more goals",
+      "than away teams.\n")
+}
+
+# Limitations
+cat("\nLimitations:\n")
+cat("- The dataset may not include the entire season.\n")
+cat("- Team strength and injuries are not controlled.\n")
+cat("- Repeated appearances by teams may affect independence.\n")
