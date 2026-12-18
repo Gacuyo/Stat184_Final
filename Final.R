@@ -2,7 +2,8 @@
 
 library(tidyverse)
 
-matches <- read_csv("Partidas_Realizadas.csv")
+matches <- read_csv("Partidas_Realizadas.csv",
+                    na = c("", "NA", "X"))
 
 head(matches)
 str(matches)
