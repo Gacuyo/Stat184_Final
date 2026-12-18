@@ -23,6 +23,7 @@ library(knitr)
 ```
 
 # Introduction
+
 Home-field advantage is a common concept in soccer, where teams playing at home are expected to perform better than teams playing away. Factors such as crowd support, familiarity with the stadium, and reduced travel may contribute to this advantage.
 
 This project examines home-field advantage in the 2024 Brasileirão Série A by comparing the number of goals scored by home and away teams.
@@ -30,6 +31,7 @@ This project examines home-field advantage in the 2024 Brasileirão Série A by 
 **Research question:** Do home teams score significantly more goals than away teams in the 2024 Brasileirão Série A?
 
 # Data
+
 The dataset contains match results from the 2024 Brasileirão Série A. Each row represents a match and includes the round, home team, away team, goals scored, stadium, date, day, and time.
 
 ```{r}
@@ -44,10 +46,12 @@ raw_matches <- read_csv(
 head(raw_matches)
 ```
 
-The original dataset contains `r nrow(raw_matches)` observations and `r ncol(raw_matches)` variables.
+The original dataset contains `r nrow(raw_matches)` observations and `r ncol(raw_matches)` variables. The available data covers rounds `r min(raw_matches$Rodada)` through `r max(raw_matches$Rodada)` of the season.
 
+The main variables used in this project are the home team, away team, home goals, and away goals.
 
 # Wrangling
+
 The original dataset uses Portuguese column names. The main variables were renamed to English to make the analysis easier to understand. Matches with missing scores were removed, and a new variable was created to calculate the difference between home and away goals.
 
 ```{r}
@@ -65,7 +69,12 @@ matches <- raw_matches |>
     !is.na(away_goals)
   ) |>
   mutate(
-    goal_difference = home_goals - away_goals
+    goal_difference = home_goals - away_goals,
+    outcome = case_when(
+      goal_difference > 0 ~ "Home Win",
+      goal_difference < 0 ~ "Away Win",
+      TRUE ~ "Draw"
+    )
   )
 
 head(matches)
@@ -75,15 +84,304 @@ After cleaning the dataset, `r nrow(raw_matches) - nrow(matches)` observations w
 
 A positive goal difference represents a home win, a negative difference represents an away win, and a difference of zero represents a draw.
 
-
 # Exploring
+
+Descriptive statistics were calculated to compare the performance of home and away teams.
+
+```{r}
+#| label: tbl-descriptive
+#| tbl-cap: "Descriptive statistics for home and away goals"
+
+descriptive_stats <- tibble(
+  Statistic = c(
+    "Total goals",
+    "Mean",
+    "Median",
+    "Standard deviation"
+  ),
+  Home = c(
+    sum(matches$home_goals),
+    mean(matches$home_goals),
+    median(matches$home_goals),
+    sd(matches$home_goals)
+  ),
+  Away = c(
+    sum(matches$away_goals),
+    mean(matches$away_goals),
+    median(matches$away_goals),
+    sd(matches$away_goals)
+  )
+)
+
+kable(descriptive_stats, digits = 3)
+```
+
+
+Home teams scored a total of `r sum(matches$home_goals)` goals, while away teams scored a total of `r sum(matches$away_goals)` goals.
+
+Match outcomes were also calculated to compare how frequently home and away teams won.
+
+```{r}
+#| label: tbl-outcomes
+#| tbl-cap: "Frequency and percentage of match outcomes"
+
+outcome_summary <- matches |>
+  count(outcome) |>
+  mutate(percentage = 100 * n / sum(n))
+
+kable(outcome_summary, digits = 2)
+```
+
+
+These results suggest that home teams may have an advantage over away teams.
 
 # Analysis
 
+A paired t-test was used to determine whether home teams score significantly more goals than away teams. A paired test is appropriate because the home and away scores come from the same match.
+
+The hypotheses are:
+
+- Null hypothesis ($H_0$): $\mu_d = 0$
+- Alternative hypothesis ($H_a$): $\mu_d > 0$
+
+Here, $\mu_d$ represents the population mean difference between home and away goals. A significance level of 0.05 was selected.
+
+```{r}
+#| label: paired-t-test
+
+alpha <- 0.05
+
+test_result <- t.test(
+  matches$home_goals,
+  matches$away_goals,
+  paired = TRUE,
+  alternative = "greater"
+)
+
+test_result
+```
+
+The paired t-test produced a t-statistic of `r round(unname(test_result$statistic), 4)` with `r unname(test_result$parameter)` degrees of freedom. The p-value was `r format.pval(test_result$p.value, digits = 4)`.
+
+Since the p-value is below the significance level, the null hypothesis is rejected.
+
+A two-sided 95% confidence interval was also calculated to estimate the average scoring difference.
+
+```{r}
+#| label: confidence-interval
+
+confidence_interval <- t.test(
+  matches$home_goals,
+  matches$away_goals,
+  paired = TRUE,
+  alternative = "two.sided",
+  conf.level = 0.95
+)$conf.int
+
+confidence_interval
+```
+
+The estimated mean goal difference was `r round(mean(matches$goal_difference), 3)` goals per match. The two-sided 95% confidence interval ranges from `r round(confidence_interval[1], 3)` to `r round(confidence_interval[2], 3)` goals.
+
+The results provide statistically significant evidence that home teams score more goals than away teams, assuming the conditions of the paired t-test are satisfied.
+
+The paired t-test assumes that goal differences are independent across matches and that the sampling distribution of the mean difference is approximately normal. The large sample size helps support the normality condition. However, teams appear in multiple matches, which may affect the independence assumption.
+
 # Graphics
+
+## Match Outcomes
+
+```{r}
+#| label: fig-outcomes
+#| fig-cap: "Percentage of matches ending in a home win, draw, or away win."
+#| fig-alt: "Bar chart showing that home wins are more frequent than draws and away wins."
+
+ggplot(
+  outcome_summary,
+  aes(
+    x = factor(
+      outcome,
+      levels = c("Home Win", "Draw", "Away Win")
+    ),
+    y = percentage,
+    fill = outcome
+  )
+) +
+  geom_col() +
+  geom_text(
+    aes(label = paste0(round(percentage, 1), "%")),
+    vjust = -0.5
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Home Win" = "darkgreen",
+      "Draw" = "gray",
+      "Away Win" = "steelblue"
+    )
+  ) +
+  scale_y_continuous(
+    limits = c(0, 60)
+  ) +
+  labs(
+    title = "Match Outcomes",
+    x = "Match Outcome",
+    y = "Percentage of Matches"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+
+## Goal Distribution
+
+The home and away goal columns were converted into a long format to make their distributions easier to compare.
+
+```{r}
+#| label: reshape-goals
+
+goals_long <- matches |>
+  select(home_goals, away_goals) |>
+  pivot_longer(
+    cols = everything(),
+    names_to = "location",
+    values_to = "goals"
+  ) |>
+  mutate(
+    location = recode(
+      location,
+      home_goals = "Home",
+      away_goals = "Away"
+    )
+  )
+```
+
+```{r}
+#| label: fig-goal-distribution
+#| fig-cap: "Distribution of goals scored by home and away teams."
+#| fig-alt: "Side-by-side histograms comparing the frequency of goals scored by home and away teams."
+
+ggplot(
+  goals_long,
+  aes(x = goals, fill = location)
+) +
+  geom_histogram(
+    binwidth = 1,
+    boundary = -0.5,
+    color = "black"
+  ) +
+  facet_wrap(~ location) +
+  scale_fill_manual(
+    values = c(
+      "Home" = "darkgreen",
+      "Away" = "steelblue"
+    )
+  ) +
+  scale_x_continuous(
+    breaks = 0:max(goals_long$goals)
+  ) +
+  labs(
+    title = "Home and Away Goal Distributions",
+    x = "Goals Scored",
+    y = "Frequency"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+
+## Goal Boxplot
+
+```{r}
+#| label: fig-goal-boxplot
+#| fig-cap: "Boxplots comparing home and away goals."
+#| fig-alt: "Two boxplots comparing the median, spread, and outliers of home and away goals."
+
+ggplot(
+  goals_long,
+  aes(
+    x = location,
+    y = goals,
+    fill = location
+  )
+) +
+  geom_boxplot() +
+  scale_fill_manual(
+    values = c(
+      "Home" = "darkgreen",
+      "Away" = "steelblue"
+    )
+  ) +
+  labs(
+    title = "Home vs. Away Goals",
+    x = "Team Location",
+    y = "Goals Scored"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+
+## Goal Difference
+
+```{r}
+#| label: fig-goal-difference
+#| fig-cap: "Distribution of the difference between home and away goals."
+#| fig-alt: "Histogram of home minus away goals with a dashed line marking zero goal difference."
+
+ggplot(
+  matches,
+  aes(x = goal_difference)
+) +
+  geom_histogram(
+    binwidth = 1,
+    boundary = -0.5,
+    fill = "darkgreen",
+    color = "black"
+  ) +
+  geom_vline(
+    xintercept = 0,
+    color = "red",
+    linetype = "dashed"
+  ) +
+  scale_x_continuous(
+    breaks = seq(
+      min(matches$goal_difference),
+      max(matches$goal_difference),
+      by = 1
+    )
+  ) +
+  labs(
+    title = "Distribution of Goal Differences",
+    x = "Home Goals Minus Away Goals",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+```
+
+@fig-goal-difference shows the distribution of the difference between home and away goals. Values to the right of zero represent home wins, while values to the left represent away wins.
+
+The mean goal difference of `r round(mean(matches$goal_difference), 3)` indicates that home teams score more goals on average.
 
 # Conclusion
 
-# AI Use
+The purpose of this project was to determine whether home teams score significantly more goals than away teams in the 2024 Brasileirão Série A.
+
+After analyzing `r nrow(matches)` matches, home teams scored an average of `r round(mean(matches$home_goals), 3)` goals per match, while away teams scored an average of `r round(mean(matches$away_goals), 3)` goals per match.
+
+The paired t-test produced a p-value of `r format.pval(test_result$p.value, digits = 4)`, which is below the selected significance level. Therefore, the null hypothesis was rejected. The results provide evidence of a home-field scoring advantage in the matches analyzed.
+
+The match outcome percentages also support this conclusion. Home teams won `r round(mean(matches$outcome == "Home Win") * 100, 2)`% of matches, compared to `r round(mean(matches$outcome == "Away Win") * 100, 2)`% for away teams.
+
+However, this project has several limitations. The dataset does not cover the entire season, and matches with missing scores were excluded. Other factors, such as team strength, injuries, travel distance, and crowd size, were not considered. Teams also appear in multiple matches, which may affect the independence assumption of the statistical test.
+
+Although the results support the existence of home-field advantage, they do not establish that playing at home directly causes teams to score more goals. Future research could use a complete season or multiple seasons and account for differences in team strength.
+
 
 # References
+
+- Dataset: 2024 Brasileirão Série A match results, Partidas_Realizadas.csv. Original source link and license to be added.
+- R Project for Statistical Computing. <https://www.r-project.org/>
+- Tidyverse documentation. <https://www.tidyverse.org/>
+- ggplot2 documentation. <https://ggplot2.tidyverse.org/>
+- Quarto documentation. <https://quarto.org/>
+- OpenAI ChatGPT. <https://chatgpt.com/>
