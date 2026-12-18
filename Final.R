@@ -2,8 +2,11 @@
 
 library(tidyverse)
 
-matches <- read_csv("Partidas_Realizadas.csv",
-                    na = c("", "NA", "X"))
+matches <- read_csv(
+  "Partidas_Realizadas.csv",
+  na = c("", "NA", "X"),
+  col_types = cols(Hora = col_character())
+)
 
 head(matches)
 str(matches)
