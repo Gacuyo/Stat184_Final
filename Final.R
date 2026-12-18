@@ -125,3 +125,28 @@ if (paired_test$p.value < 0.05) {
   print("Fail to reject the null hypothesis.")
   print("Insufficient evidence of a home scoring advantage.")
 }
+
+ggplot(matches, aes(x = goal_difference)) +
+  geom_histogram(
+    binwidth = 1,
+    boundary = -0.5,
+    fill = "steelblue",
+    color = "black"
+  ) +
+  geom_vline(
+    xintercept = 0,
+    color = "red",
+    linetype = "dashed"
+  ) +
+  geom_vline(
+    xintercept = mean(matches$goal_difference),
+    color = "darkgreen",
+    linewidth = 1
+  ) +
+  labs(
+    title = "Distribution of Goal Differences",
+    subtitle = "Home Goals Minus Away Goals",
+    x = "Goal Difference",
+    y = "Number of Matches"
+  ) +
+  theme_minimal()
