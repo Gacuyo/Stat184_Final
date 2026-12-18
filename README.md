@@ -1,65 +1,75 @@
-# Brasileirão 2024: Home-Field Advantage Analysis
 
-## Project Overview
+# Home-Field Advantage in the 2024 Brasileirão Série A
 
-This project analyzes match results from the 2024 Brasileirão Série A to determine whether playing at home provides teams with a statistically significant advantage. Using R, the project compares home and away goals, match outcomes, and scoring distributions.
+**Author:** Gabriel Acuyo  
+**Course:** STAT 184  
+**Semester:** Fall 2026
 
-## Research Questions
+## Research Question
 
-- Do home teams score more goals on average than away teams?
-- What percentage of matches result in a home win, away win, or draw?
-- Is there a statistically significant home-field advantage?
+Do home teams score significantly more goals than away teams in the 2024 Brasileirão Série A?
 
-## Dataset
+## Data Source
 
-The dataset contains completed matches from the 2024 Brasileirão Série A, including home teams, away teams, and final scores.
+- Dataset: [Brasileirao 2024](https://www.kaggle.com/datasets/davidantonioteixeira/brasileirao-2024)
+- Creator: David Antonio Teixeira
+- Platform: Kaggle
+- File: Partidas_Realizadas.csv
+- License: Pending verification
 
-**Dataset file:** `Partidas_Realizadas.csv`
+The original dataset contains 290 observations. After removing seven matches with missing scores, 283 matches remain for analysis.
 
-**Source:** Kaggle — Brasileirão 2024 Dataset
+## Analysis Plan
 
-## Methodology
+1. Import the CSV dataset into R.
+2. Rename relevant Portuguese columns to English.
+3. Remove matches with missing scores.
+4. Calculate goal differences and match outcomes.
+5. Calculate descriptive statistics for home and away teams.
+6. Compare home wins, away wins, and draws.
+7. Conduct a paired t-test and calculate a 95% confidence interval.
+8. Create visualizations and interpret the results.
+9. Discuss limitations and draw a conclusion.
 
-- Data cleaning and preparation
-- Descriptive statistics
-- Match outcome analysis
-- Data visualization
-- Paired t-test
-- 95% confidence interval
+## How to Render
 
-## Tools and Libraries
-
-- R
-- tidyverse
-- dplyr
-- ggplot2
-- VS Code
-- Git and GitHub
-
-## Repository Structure
-
-- `Final.R` — R script containing the statistical analysis.
-- `Partidas_Realizadas.csv` — Match dataset.
-- `README.md` — Project documentation.
-
-## Running the Project
-
-Install the required R package:
+Install R and Quarto. Install the required R packages:
 
 ```r
-install.packages("tidyverse")
+install.packages(c("tidyverse", "knitr", "rmarkdown"))
 ```
 
-Run `Final.R` from the repository directory.
+From the repository's top folder, run:
 
-## Limitations
+```bash
+quarto render report.qmd --to all
+```
 
-The analysis is limited to the matches available in the dataset and does not account for every factor that may influence match outcomes, such as team strength, injuries, or scheduling.
+Alternatively, open report.qmd in RStudio, restart the R session, and click Render.
 
-## Project Status
+## Repository Files
 
-Currently in development.
+| File | Description |
+|---|---|
+| Final.R | Original statistical analysis script |
+| Partidas_Realizadas.csv | Original dataset |
+| report.qmd | Reproducible Quarto report |
+| report.html | Rendered HTML report |
+| report.docx | Rendered Word report |
+| README.md | Project overview and instructions |
 
-## Author
+## Results
 
-Gabriel Acuyo
+Home teams scored an average of 1.406 goals per match, compared to 0.996 goals for away teams. The paired t-test provided statistically significant evidence of a home-field scoring advantage.
+
+## Final Report
+
+- [HTML Report](report.html)
+- [Word Report](report.docx)
+
+## References
+
+- [R Documentation](https://www.r-project.org/)
+- [Tidyverse Documentation](https://www.tidyverse.org/)
+- [ggplot2 Documentation](https://ggplot2.tidyverse.org/)
+- [Quarto Documentation](https://quarto.org/)
