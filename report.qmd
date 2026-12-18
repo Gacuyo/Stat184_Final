@@ -1,0 +1,89 @@
+
+---
+title: "Home-Field Advantage in the 2024 Brasileirão Série A"
+author: "Gabriel Acuyo"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+  docx:
+    toc: true
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+
+library(tidyverse)
+library(knitr)
+```
+
+# Introduction
+Home-field advantage is a common concept in soccer, where teams playing at home are expected to perform better than teams playing away. Factors such as crowd support, familiarity with the stadium, and reduced travel may contribute to this advantage.
+
+This project examines home-field advantage in the 2024 Brasileirão Série A by comparing the number of goals scored by home and away teams.
+
+**Research question:** Do home teams score significantly more goals than away teams in the 2024 Brasileirão Série A?
+
+# Data
+The dataset contains match results from the 2024 Brasileirão Série A. Each row represents a match and includes the round, home team, away team, goals scored, stadium, date, day, and time.
+
+```{r}
+#| label: import-data
+
+raw_matches <- read_csv(
+  "Partidas_Realizadas.csv",
+  na = c("", "NA", "X"),
+  col_types = cols(Hora = col_character())
+)
+
+head(raw_matches)
+```
+
+The original dataset contains `r nrow(raw_matches)` observations and `r ncol(raw_matches)` variables.
+
+
+# Wrangling
+The original dataset uses Portuguese column names. The main variables were renamed to English to make the analysis easier to understand. Matches with missing scores were removed, and a new variable was created to calculate the difference between home and away goals.
+
+```{r}
+#| label: clean-data
+
+matches <- raw_matches |>
+  rename(
+    home_team = Mandante,
+    away_team = Visitante,
+    home_goals = Placar_Mandante,
+    away_goals = Placar_Visitante
+  ) |>
+  filter(
+    !is.na(home_goals),
+    !is.na(away_goals)
+  ) |>
+  mutate(
+    goal_difference = home_goals - away_goals
+  )
+
+head(matches)
+```
+
+After cleaning the dataset, `r nrow(raw_matches) - nrow(matches)` observations were removed, leaving `r nrow(matches)` matches for analysis.
+
+A positive goal difference represents a home win, a negative difference represents an away win, and a difference of zero represents a draw.
+
+
+# Exploring
+
+# Analysis
+
+# Graphics
+
+# Conclusion
+
+# AI Use
+
+# References
