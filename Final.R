@@ -100,3 +100,28 @@ goals_long <- matches %>%
   ) +
   theme_minimal() +
   theme(legend.position = "none")
+
+  paired_test <- t.test(
+  matches$home_goals,
+  matches$away_goals,
+  paired = TRUE,
+  alternative = "greater",
+  conf.level = 0.95
+)
+
+print(paired_test)
+
+confidence_interval <- t.test(
+  matches$goal_difference,
+  conf.level = 0.95
+)
+
+print(confidence_interval$conf.int)
+
+if (paired_test$p.value < 0.05) {
+  print("Reject the null hypothesis.")
+  print("Home teams score significantly more goals.")
+} else {
+  print("Fail to reject the null hypothesis.")
+  print("Insufficient evidence of a home scoring advantage.")
+}
