@@ -66,3 +66,37 @@ ggplot(outcome_stats, aes(x = outcome, y = percentage,
 
 
 print(descriptive_stats, width = Inf)
+
+goals_long <- matches %>%
+  select(home_goals, away_goals) %>%
+  pivot_longer(
+    cols = everything(),
+    names_to = "location",
+    values_to = "goals"
+  ) %>%
+  mutate(location = recode(location,
+    home_goals = "Home",
+    away_goals = "Away"
+  ))
+
+  ggplot(goals_long, aes(x = goals, fill = location)) +
+  geom_histogram(binwidth = 1, boundary = -0.5,
+                 position = "dodge", color = "black") +
+  labs(
+    title = "Home vs. Away Goal Distribution",
+    x = "Goals Scored",
+    y = "Frequency",
+    fill = "Location"
+  ) +
+  theme_minimal()
+
+  ggplot(goals_long, aes(x = location, y = goals,
+                       fill = location)) +
+  geom_boxplot() +
+  labs(
+    title = "Home vs. Away Goals per Match",
+    x = "Location",
+    y = "Goals Scored"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
